@@ -1,0 +1,9 @@
+.projects/
+node_modules/
+build/
+dist/
+__pycache__/
+*.pyc
+*.log
+.env
+.env.*

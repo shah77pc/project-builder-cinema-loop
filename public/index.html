@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Create a web project, preview it, and make changes in the same chat.">
+  <title>Project Builder</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Project Builder home">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      Project Builder
+    </a>
+    <div class="topbar-actions">
+      <details id="import-menu" class="import-menu">
+        <summary>Import</summary>
+        <div class="menu-actions">
+          <button id="import-folder" type="button">Choose a folder</button>
+          <button id="import-files" type="button">Choose files</button>
+        </div>
+      </details>
+      <button id="new-project" type="button" class="new-project"><span aria-hidden="true">+</span> New project</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="sidebar" aria-label="Project conversation">
+      <div class="conversation-header">
+        <label for="projects">Project</label>
+        <div class="project-picker">
+          <select id="projects"><option value="">New project</option></select>
+        </div>
+      </div>
+      <section class="cinema-panel" id="cinema-panel" aria-labelledby="cinema-heading" hidden>
+        <div class="cinema-panel-header">
+          <h2 id="cinema-heading">Film challenger</h2>
+          <button type="button" id="cinema-stop" class="attach-button" hidden>Stop cinema loop</button>
+        </div>
+        <p id="cinema-status" role="status"></p>
+        <ol id="cinema-rounds" aria-label="Recent challenges"></ol>
+      </section>
+      <div id="conversation" class="conversation" aria-label="Conversation">
+        <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+        <ol id="build-activity" class="build-activity" role="log" aria-label="Build activity" aria-live="polite" aria-relevant="additions" hidden></ol>
+        <div id="new-conversation" class="new-conversation">
+          <h1>What will you build?</h1>
+          <p>Describe a site, app, or game. Then refine it in the same chat.</p>
+          <div class="suggestions" aria-label="Example prompts">
+            <button type="button" data-prompt="Build a focus timer with work and break sessions, sound settings, and a session history.">Focus timer</button>
+            <button type="button" data-prompt="Create a photography portfolio with a gallery, an about page, and a contact section.">Photo portfolio</button>
+            <button type="button" data-prompt="Make a playable Snake game with a score, restart button, and keyboard and touch controls.">Snake game</button>
+          </div>
+        </div>
+      </div>
+      <form id="composer" class="composer">
+        <p id="composer-status" class="composer-status" role="status" hidden></p>
+        <div id="attachments" class="attachments" hidden>
+          <span id="attachment-summary"></span>
+          <button id="clear-attachments" type="button" aria-label="Remove attached files">Remove</button>
+        </div>
+        <div class="composer-box">
+          <label class="sr-only" for="prompt">Project request</label>
+          <textarea id="prompt" name="prompt" rows="3" placeholder="Describe what you want to build…"></textarea>
+          <div class="composer-actions">
+            <button id="add-components" class="attach-button" type="button">Add components</button>
+            <button class="send-button" id="send" type="submit">Build project</button>
+          </div>
+        </div>
+      </form>
+      <input type="file" id="folder-input" webkitdirectory multiple hidden>
+      <input type="file" id="files-input" multiple hidden>
+      <input type="file" id="components-input" multiple hidden>
+    </section>
+
+    <section class="stage" aria-label="Project preview">
+      <div class="stage-toolbar">
+        <div class="preview-label"><span class="preview-indicator" aria-hidden="true"></span><strong>Preview</strong><span id="revision" class="revision" hidden></span><span id="preview-update" class="revision" role="status" hidden></span></div>
+        <div class="preview-actions">
+          <button type="button" id="cinema-toggle" class="toolbar-link" hidden>Start cinema loop</button>
+          <button type="button" id="cinema-watch" class="toolbar-link" hidden>Watch running loop</button>
+          <button type="button" id="preview-hold" class="toolbar-link" aria-pressed="false" hidden>Hold preview</button>
+          <button type="button" id="design-mode" class="toolbar-link design-mode" aria-pressed="false" hidden>Design variants</button>
+          <div class="viewport-switch" role="group" aria-label="Preview size">
+            <button type="button" id="desktop" aria-label="Desktop preview" aria-pressed="true"><span class="desktop-icon" aria-hidden="true"></span></button>
+            <button type="button" id="mobile" aria-label="Mobile preview" aria-pressed="false"><span class="mobile-icon" aria-hidden="true"></span></button>
+          </div>
+          <a id="open-preview" class="toolbar-link" target="_blank" rel="noopener noreferrer" hidden>Open</a>
+          <a id="download" class="toolbar-link download" hidden>Download</a>
+        </div>
+      </div>
+      <p id="preview-cue" class="preview-cue" hidden></p>
+      <div id="design-variants" class="design-variants" hidden>
+        <div class="design-selection">
+          <label class="sr-only" for="design-choices">Design preview</label>
+          <select id="design-choices"></select>
+          <button type="button" id="apply-design" class="toolbar-link apply-design" disabled>Apply design</button>
+        </div>
+        <p id="design-description" class="design-description" aria-live="polite"></p>
+        <p id="design-relationship" class="design-relationship" hidden></p>
+        <details id="design-checks" class="design-checks" hidden>
+          <summary>Browser checks</summary>
+          <ul id="design-check-list"></ul>
+        </details>
+      </div>
+      <details id="design-value-audit" class="design-checks design-value-audit" hidden>
+        <summary>Rendered discovery</summary>
+        <div class="design-value-body">
+          <p id="observation-count" role="status" hidden></p>
+          <section id="design-value-dom" class="design-value-section" aria-labelledby="design-value-dom-title" hidden>
+            <h3 id="design-value-dom-title">DOM relationships</h3>
+            <button type="button" id="measure-rendered-layout" class="toolbar-link" title="Measure the current preview in an isolated browser" hidden>Measure rendered layout</button>
+            <section id="rendered-geometry" class="rendered-geometry" aria-labelledby="rendered-geometry-title" hidden>
+              <h4 id="rendered-geometry-title">Measured geometry</h4>
+              <p id="rendered-geometry-status" role="status" hidden></p>
+              <p id="rendered-geometry-summary" hidden></p>
+              <ul id="rendered-geometry-groups" hidden></ul>
+              <p id="rendered-geometry-unresolved" hidden></p>
+            </section>
+          </section>
+          <section id="design-value-motion" class="design-value-section" aria-labelledby="design-value-motion-title" hidden>
+            <h3 id="design-value-motion-title">Component motion</h3>
+            <div class="state-change-audit">
+              <div class="state-change-actions">
+                <button type="button" id="check-state-changes" class="toolbar-link" title="Test the saved project in an isolated browser">Check state changes</button>
+                <button type="button" id="record-interactions" class="toolbar-link" aria-pressed="false" hidden>Record interactions</button>
+              </div>
+              <p id="state-change-status" role="status" hidden></p>
+              <p id="state-change-summary" hidden></p>
+              <ul id="state-change-groups" hidden></ul>
+              <p id="state-change-unresolved" hidden></p>
+            </div>
+          </section>
+        </div>
+      </details>
+      <div id="preview-canvas" class="preview-canvas">
+        <div id="empty-preview" class="empty-preview">
+          <div class="preview-illustration" aria-hidden="true">
+            <div class="illustration-back"></div>
+            <div class="illustration-window">
+              <div class="illustration-bar"><i></i><i></i><i></i></div>
+              <div class="illustration-layout"><div class="illustration-rail"><i></i><i></i><i></i></div><div class="illustration-grid"><div></div><div></div><div></div></div></div>
+            </div>
+          </div>
+          <h2 id="preview-heading">Your project appears here</h2>
+          <p id="preview-description">Send a prompt or import a project to see it in action.</p>
+        </div>
+        <div id="preview-shell" class="preview-shell" hidden>
+          <iframe id="preview" title="Live project preview" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer" allow="camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
