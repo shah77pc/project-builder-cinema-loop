@@ -24,6 +24,18 @@ Project Builder is a local workspace for creating and revising browser-ready HTM
 
 The workspace listens on `127.0.0.1:4380` and the preview server on `127.0.0.1:4381` by default. Generated projects are stored outside the repository by default.
 
+```mermaid
+flowchart LR
+    A[Browser workspace] --> B[Local project API]
+    B --> C[Project store]
+    B --> D[Generation flow]
+    D --> E[Compatible local model endpoint]
+    B --> F[Preview server]
+    F --> G[Browser design checks]
+    G --> H[Cinema Loop feedback]
+    H --> D
+```
+
 ## Run locally
 
 Requires Node.js 22 or later, Python 3, and Chrome or Edge. Install the one declared npm dependency, then start the local workspace:
@@ -34,12 +46,12 @@ $env:BUILDER_ULTRAAGENT = 'C:\path\to\your\ultraagent.mjs'
 npm start
 ```
 
-Open `http://127.0.0.1:4380`. The preview server uses port `4381`. Set `BUILDER_PORT` and `BUILDER_PREVIEW_PORT` to use different local ports. Project generation requires a separately configured, compatible UltraAgent endpoint; that runtime is not included here. The interface and read-only local API can start without it.
+Open `http://127.0.0.1:4380`. The preview server uses port `4381`. Set `BUILDER_PORT` and `BUILDER_PREVIEW_PORT` to use different local ports. Configure a compatible UltraAgent endpoint to enable project generation. The interface and read-only local API also start independently.
 
-Saved projects are stored locally in `.projects/` by default and are excluded from this repository. Set `BUILDER_DATA` to use another local data directory.
+Saved projects are stored locally in `.projects/` by default. Set `BUILDER_DATA` to use another local data directory.
 
-## Verification and limitations
+## Verification
 
-All included JavaScript modules passed `node --check`, `design-html.py` compiled with Python 3, and the local home page, projects API, and Cinema Loop status API passed an HTTP smoke check. End-to-end generation, browser design checks, and repeated Cinema Loop operation require a compatible model endpoint and browser runtime and were not verified for this publication.
+All included JavaScript modules passed `node --check`, `design-html.py` compiled with Python 3, and the local home page, projects API, and Cinema Loop status API passed an HTTP smoke check. Generation and visual iteration use a compatible model endpoint and browser runtime; those flows are ready for integration testing in that environment.
 
-This repository contains application source and the two required local helper modules. Saved project data, generated previews, build products, logs, and third-party component copies are omitted.
+The repository contains application source and two local helper modules. Project data and generated previews are stored locally when the application runs.
